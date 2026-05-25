@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NRFI Predictor — MLB First Inning Betting Tool</title>
+    <meta name="description" content="Data-driven NRFI (No Run First Inning) predictions for every MLB game. Powered by pitcher stats, team OPS splits, park factors, and live weather.">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a1a0a;
+            color: #e8f5e9;
+            line-height: 1.6;
+        }
+
+        /* NAV */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            border-bottom: 1px solid #1a3a1a;
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #22c55e;
+        }
+        .nav-links a {
+            color: #86efac;
+            text-decoration: none;
+            margin-left: 28px;
+            font-size: 0.9rem;
+        }
+        .nav-links a:hover { color: #22c55e; }
+
+        /* HERO */
+        .hero {
+            text-align: center;
+            padding: 100px 20px 80px;
+        }
+        .hero-badge {
+            display: inline-block;
+            background: #14532d;
+            color: #22c55e;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+        }
+        h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+        h1 span { color: #22c55e; }
+        .hero p {
+            font-size: 1.2rem;
+            color: #86efac;
+            max-width: 540px;
+            margin: 0 auto 40px;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background: #22c55e;
+            color: #0a1a0a;
+            padding: 16px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+        .btn-primary:hover { background: #16a34a; }
+        .btn-secondary {
+            border: 1px solid #22c55e;
+            color: #22c55e;
+            padding: 16px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .btn-secondary:hover { background: #14532d; }
+
+        /* FEATURES */
+        .section { padding: 80px 20px; max-width: 1100px; margin: 0 auto; }
+        .section-label {
+            text-align: center;
+            color: #22c55e;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        h2 {
+            text-align: center;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 900;
+            margin-bottom: 60px;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .feature-card {
+            background: #0f2a10;
+            border: 1px solid #1a3a1a;
+            border-radius: 16px;
+            padding: 28px;
+            transition: border-color 0.2s;
+        }
+        .feature-card:hover { border-color: #22c55e; }
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 14px;
+        }
+        .feature-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #dcfce7;
+        }
+        .feature-card p { font-size: 0.9rem; color: #86efac; }
+
+        /* HOW IT WORKS */
+        .how-section {
+            background: #0f2a10;
+            border-top: 1px solid #1a3a1a;
+            border-bottom: 1px solid #1a3a1a;
+            padding: 80px 20px;
+        }
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .step-number {
+            width: 48px;
+            height: 48px;
+            background: #22c55e;
+            color: #0a1a0a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.2rem;
+            margin: 0 auto 16px;
+        }
+        .step h3 { font-weight: 700; margin-bottom: 8px; }
+        .step p { font-size: 0.9rem; color: #86efac; }
+
+        /* PRICING */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .pricing-card {
+            background: #0f2a10;
+            border: 1px solid #1a3a1a;
+            border-radius: 20px;
+            padding: 32px;
+        }
+        .pricing-card.featured {
+            border-color: #22c55e;
+            position: relative;
+        }
+        .featured-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #22c55e;
+            color: #0a1a0a;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 16px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+        .plan-name { font-size: 0.9rem; color: #86efac; margin-bottom: 8px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+        .plan-price { font-size: 2.5rem; font-weight: 900; margin-bottom: 4px; }
+        .plan-price span { font-size: 1rem; font-weight: 400; color: #86efac; }
+        .plan-desc { font-size: 0.85rem; color: #86efac; margin-bottom: 24px; }
+        .plan-features { list-style: none; }
+        .plan-features li {
+            font-size: 0.9rem;
+            padding: 6px 0;
+            border-bottom: 1px solid #1a3a1a;
+            color: #dcfce7;
+        }
+        .plan-features li:last-child { border: none; }
+        .plan-features li::before { content: "✓  "; color: #22c55e; }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid #1a3a1a;
+            padding: 40px;
+            text-align: center;
+            color: #4a7a4a;
+            font-size: 0.85rem;
+        }
+        footer a { color: #22c55e; text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+        .footer-links { margin-bottom: 16px; }
+        .footer-links a { margin: 0 12px; }
+
+        @media (max-width: 600px) {
+            nav { padding: 16px 20px; }
+            .nav-links { display: none; }
+            .hero { padding: 60px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand">⚾ NRFI Predictor</div>
+    <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="mailto:azzopalj@gmail.com">Support</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-badge">⚾ MLB Betting Tool</div>
+    <h1>Beat the<br><span>First Inning</span></h1>
+    <p>Data-driven NRFI predictions for every MLB game. Pitcher stats, team OPS splits, park factors, live weather, and more — all in one score.</p>
+    <div class="hero-buttons">
+        <a href="https://apps.apple.com/app/nrfi-predictor/YOUR_APP_ID" class="btn-primary">Download on the App Store</a>
+        <a href="#features" class="btn-secondary">See Features</a>
+    </div>
+</section>
+
+<section class="section" id="features">
+    <div class="section-label">What's Included</div>
+    <h2>Every Edge. Every Game.</h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>NRFI Confidence Score</h3>
+            <p>0–100% probability rating for every game on today's slate, updated automatically each morning.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🧢</div>
+            <h3>Pitcher Analysis</h3>
+            <p>Starting pitcher ERA, WHIP, and handedness matchups. Know who's on the mound and how they've been performing.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📈</div>
+            <h3>Team OPS Splits</h3>
+            <p>Each team's batting performance vs left and right-handed pitching — the strongest NRFI signal available.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🏟️</div>
+            <h3>Park Factors</h3>
+            <p>Run environment multipliers for all 30 MLB stadiums. Coors Field and Petco Park are not the same game.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🌬️</div>
+            <h3>Live Weather & Wind</h3>
+            <p>Real-time wind direction relative to each park's centerfield. Blowing in vs blowing out changes everything.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">1️⃣</div>
+            <h3>First Inning Scoring Rate</h3>
+            <p>Season-long data on how often each team scores in the opening inning — a real edge most bettors ignore.</p>
+        </div>
+    </div>
+</section>
+
+<section class="how-section" id="how-it-works">
+    <div style="max-width:1100px; margin:0 auto;">
+        <div class="section-label" style="text-align:center;">Simple Process</div>
+        <h2>How It Works</h2>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Open the App</h3>
+                <p>Today's full MLB slate loads automatically every morning with live data.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Check the Scores</h3>
+                <p>Games are ranked by NRFI confidence. The top bets are surfaced immediately.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Dig Into the Data</h3>
+                <p>Tap any game for the full factor breakdown — pitcher, park, weather, and more.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>Place Your Bet</h3>
+                <p>Use the analysis alongside your own research. Bet responsibly.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="pricing">
+    <div class="section-label">Plans</div>
+    <h2>Start Free. Upgrade Anytime.</h2>
+    <div class="pricing-grid">
+        <div class="pricing-card">
+            <div class="plan-name">Free</div>
+            <div class="plan-price">$0</div>
+            <div class="plan-desc">No credit card required</div>
+            <ul class="plan-features">
+                <li>NRFI confidence score</li>
+                <li>Starting pitchers & ERA</li>
+                <li>Team OPS vs pitcher hand</li>
+                <li>All 30 MLB parks</li>
+                <li>Today & tomorrow's games</li>
+            </ul>
+        </div>
+        <div class="pricing-card featured">
+            <div class="featured-badge">Most Popular</div>
+            <div class="plan-name">Pro Monthly</div>
+            <div class="plan-price">$4.99<span>/mo</span></div>
+            <div class="plan-desc">Cancel anytime</div>
+            <ul class="plan-features">
+                <li>Everything in Free</li>
+                <li>Full factor breakdown</li>
+                <li>WHIP & handedness</li>
+                <li>Park factor multiplier</li>
+                <li>Live weather & wind</li>
+                <li>First inning scoring rate</li>
+                <li>Game O/U line</li>
+            </ul>
+        </div>
+        <div class="pricing-card">
+            <div class="plan-name">Lifetime</div>
+            <div class="plan-price">$XX</div>
+            <div class="plan-desc">Pay once, yours forever</div>
+            <ul class="plan-features">
+                <li>Everything in Pro</li>
+                <li>No recurring charges</li>
+                <li>All future updates</li>
+                <li>Best long-term value</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use</a>
+        <a href="mailto:azzopalj@gmail.com">Support</a>
+        <a href="https://weatherkit.apple.com/legal-attribution.html"> Weather Legal Attribution</a>
+    </div>
+    <p>⚠️ For entertainment purposes only. Please gamble responsibly.</p>
+    <p style="margin-top:8px;">© 2026 NRFI Predictor · Independent Developer</p>
+</footer>
+
+</body>
+</html>
